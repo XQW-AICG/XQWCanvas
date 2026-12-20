@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问题反馈 · 小青蛙画布 XQWCanvas</title>
+<meta name="description" content="向小青蛙画布（XQWCanvas）团队提交功能异常、闪退问题、功能建议或其他反馈。">
+<meta name="theme-color" content="#0F172A">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  .feedbackPage {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - var(--headerH) - 180px);
+    padding-block: clamp(36px, 6vw, 72px) clamp(56px, 8vw, 96px);
+  }
+
+  .feedbackGlow {
+    position: absolute;
+    inset: -120px -10% auto -10%;
+    height: 520px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 52% at 22% 18%, rgba(59, 130, 246, 0.22) 0%, rgba(15, 23, 42, 0) 70%),
+      radial-gradient(40% 48% at 84% 26%, rgba(6, 182, 212, 0.18) 0%, rgba(15, 23, 42, 0) 72%);
+  }
+
+  .feedbackShell {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  .backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fg65);
+    transition: color 0.18s ease;
+  }
+
+  .backLink:hover {
+    color: var(--fg);
+  }
+
+  .feedbackHead {
+    margin-bottom: clamp(24px, 4vw, 34px);
+  }
+
+  .feedbackHead h1 {
+    margin-top: 12px;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .feedbackHead .lede {
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .feedbackCard {
+    position: relative;
+    padding: clamp(22px, 4vw, 38px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .feedbackCard::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--grad);
+  }
+
+  .feedbackForm {
+    display: grid;
+    gap: 22px;
+  }
+
+  .feedbackForm[hidden],
+  .successCard[hidden],
+  .statusAlert[hidden],
+  .fieldError[hidden] {
+    display: none;
+  }
+
+  .fieldGroup {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .fieldRow {
+    display: grid;
+    gap: 18px;
+  }
+
+  .fieldHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .fieldLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .fieldGroup > legend.fieldLabel {
+    margin-bottom: 10px;
+  }
+
+  .requiredMark {
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .optionalTag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--fg45);
+  }
+
+  .charCount {
+    font-size: 0.8125rem;
+    color: var(--fg45);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .charCount.isNearLimit {
+    color: var(--cyan);
+  }
+
+  .kindGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .kindOption {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .kindOption input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .kindTile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fg65);
+    text-align: center;
+    line-height: 1.35;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .kindOption:hover .kindTile {
+    border-color: var(--lineStrong);
+    color: var(--fg);
+  }
+
+  .kindOption input:checked + .kindTile {
+    border-color: var(--cyan);
+    background: var(--gradSoft);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.35);
+  }
+
+  .kindOption input:focus-visible + .kindTile {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .fieldInput,
+  .fieldSelect,
+  .fieldTextarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--lineStrong);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  .fieldInput::placeholder,
+  .fieldTextarea::placeholder {
+    color: var(--fg45);
+  }
+
+  .fieldInput:hover,
+  .fieldSelect:hover,
+  .fieldTextarea:hover {
+    border-color: rgba(247, 249, 252, 0.34);
+  }
+
+  .fieldInput:focus,
+  .fieldSelect:focus,
+  .fieldTextarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    background: rgba(15, 23, 42, 0.9);
+  }
+
+  .fieldInput.isInvalid,
+  .fieldSelect.isInvalid,
+  .fieldTextarea.isInvalid {
+    border-color: rgba(248, 113, 113, 0.72);
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.14);
+  }
+
+  .fieldSelect {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F7F9FC' stroke-opacity='0.65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  .fieldSelect option {
+    background: #0F172A;
+    color: #F7F9FC;
+  }
+
+  .fieldTextarea {
+    min-height: 168px;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .fieldHint {
+    margin-top: 7px;
+    font-size: 0.8125rem;
+    color: var(--fg45);
+    line-height: 1.5;
+  }
+
+  .fieldError {
+    margin-top: 7px;
+    font-size: 0.8125rem;
+    color: #FECACA;
+    line-height: 1.5;
+  }
+
+  .trapField {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .statusAlert {
+    padding: 13px 16px;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    border-radius: 12px;
+    background: rgba(248, 113, 113, 0.12);
+    color: #FECACA;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .statusAlert.isWarning {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.1);
+    color: #FDE68A;
+  }
+
+  .submitFooter {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 6px;
+  }
+
+  .submitBtn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .submitBtn:disabled {
+    opacity: 0.68;
+    cursor: wait;
+    transform: none;
+  }
+
+  .privacyNote {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--fg45);
+    text-align: center;
+  }
+
+  .successCard {
+    padding-block: 10px 4px;
+    text-align: center;
+  }
+
+  .successCard:focus {
+    outline: none;
+  }
+
+  .successIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--gradSoft);
+    border: 1px solid rgba(6, 182, 212, 0.5);
+    color: var(--cyan);
+  }
+
+  .successIcon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .successCard h2 {
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    font-weight: 700;
+  }
+
+  .successDesc {
+    max-width: 30rem;
+    margin: 12px auto 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--fg65);
+  }
+
+  .trackingBox {
+    margin: 24px auto 0;
+    max-width: 28rem;
+    padding: 18px 20px;
+    border: 1px solid var(--lineStrong);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.65);
+  }
+
+  .trackingLabel {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--fg45);
+  }
+
+  .trackingCode {
+    margin-top: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trackingFull {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    color: var(--fg45);
+    word-break: break-all;
+    user-select: all;
+  }
+
+  .copyHint {
+    margin-top: 10px;
+    min-height: 1.4em;
+    font-size: 0.8125rem;
+    color: var(--cyan);
+  }
+
+  .successActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .siteNav a[aria-current="page"] {
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  @media (min-width: 560px) {
+    .fieldRow {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .submitFooter {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .submitBtn {
+      width: auto;
+      min-width: 156px;
+      flex: none;
+    }
+
+    .privacyNote {
+      text-align: left;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .kindGrid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .feedbackCard::before {
+      background: Highlight;
+    }
+
+    .kindOption input:checked + .kindTile {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="skipLink" href="#main">跳到主要内容</a>
+
+<header class="siteHeader">
+  <div class="wrap siteHeaderInner">
+    <a class="brand" href="./index.html">
+      <img src="assets/favicon.svg" alt="" width="28" height="28" decoding="async">
+      <span class="brandName">小青蛙画布<em>XQWCanvas</em></span>
+    </a>
+    <nav class="siteNav" aria-label="主导航">
+      <a href="./index.html#pain">痛点</a>
+      <a href="./index.html#position">定位</a>
+      <a href="./index.html#features">功能</a>
+      <a href="./index.html#architecture">架构</a>
+      <a href="./index.html#scenarios">场景</a>
+      <a href="./feedback.html" aria-current="page">问题反馈</a>
+    </nav>
+    <a class="btn btnSmall btnPrimary" href="./index.html#download">下载</a>
+  </div>
+</header>
+
+<main id="main" class="feedbackPage">
+  <div class="feedbackGlow" aria-hidden="true"></div>
+
+  <div class="wrap feedbackShell">
+    <a class="backLink" href="./index.html">
+      <span aria-hidden="true">←</span>
+      <span>返回官网首页</span>
+    </a>
+
+    <div class="feedbackHead">
+      <p class="eyebrow">Feedback · 问题反馈</p>
+      <h1>提交问题与建议</h1>
+      <p class="lede">遇到功能异常、闪退或有改进想法？填写下方信息，反馈会直接送达小青蛙画布团队。</p>
+    </div>
+
+    <section class="feedbackCard" aria-label="问题反馈表单区域">
+      <form id="feedbackForm" class="feedbackForm" novalidate>
+        <fieldset class="fieldGroup">
+          <legend class="fieldLabel">反馈类型 <span class="requiredMark" aria-hidden="true">*</span></legend>
+          <div class="kindGrid">
+            <label class="kindOption">
+              <input type="radio" name="reportKind" value="bug" checked>
+              <span class="kindTile">功能异常 / BUG</span>
+            </label>
+            <label class="kindOption">
+              <input type="radio" name="reportKind" value="crash">
+              <span class="kindTile">闪退 / 无法启动</span>
+            </label>
+            <label class="kindOption">
+              <input type="radio" name="reportKind" value="feature">
+              <span class="kindTile">功能建议</span>
+            </label>
+            <label class="kindOption">
+              <input type="radio" name="reportKind" value="other">
+              <span class="kindTile">其他问题</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="fieldGroup">
+          <div class="fieldHeader">
+            <label class="fieldLabel" for="moduleTag">功能模块 <span class="requiredMark" aria-hidden="true">*</span></label>
+          </div>
+          <select id="moduleTag" name="moduleTag" class="fieldSelect" required aria-required="true" aria-describedby="moduleTagError">
+            <option value="" selected disabled>请选择功能模块</option>
+            <option value="startupAndUpdate">启动 / 安装 / 自动更新</option>
+            <option value="canvasAndLayout">画布交互 / 连线 / 排版</option>
+            <option value="workbenchAndVideo">剧集工作台 / 分镜 / 剪辑 / 数字人</option>
+            <option value="nodeAndPlugin">节点 / 插件市场 / 扩展</option>
+            <option value="fileAndSave">工作区文件 / 保存 / 导出下载</option>
+            <option value="comfyuiAndGpu">ComfyUI / 云 GPU / 模型生成</option>
+            <option value="agentAndMcp">AI 助手 / 技能 / MCP</option>
+            <option value="licenseAndAccount">授权 / 激活码 / 账号</option>
+            <option value="officialSiteAndDocs">官网 / 使用教程</option>
+            <option value="other">其他问题 / 建议</option>
+          </select>
+          <p id="moduleTagError" class="fieldError" hidden></p>
+        </div>
+
+        <div class="fieldRow">
+          <div class="fieldGroup">
+            <div class="fieldHeader">
+              <label class="fieldLabel" for="appVersion">使用版本 <span class="optionalTag">选填</span></label>
+            </div>
+            <input id="appVersion" name="appVersion" class="fieldInput" type="text" maxlength="40" placeholder="例如 2.5.4" autocomplete="off">
+          </div>
+
+          <div class="fieldGroup">
+            <div class="fieldHeader">
+              <label class="fieldLabel" for="platform">操作系统</label>
+            </div>
+            <select id="platform" name="platform" class="fieldSelect">
+              <option value="win32">Windows</option>
+              <option value="darwin">macOS</option>
+              <option value="linux">Linux</option>
+              <option value="unknown">其他 / 未知</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fieldGroup">
+          <div class="fieldHeader">
+            <label class="fieldLabel" for="title">问题标题 <span class="requiredMark" aria-hidden="true">*</span></label>
+            <span id="titleCount" class="charCount" aria-live="polite">0 / 120</span>
+          </div>
+          <input id="title" name="title" class="fieldInput" type="text" maxlength="120" required aria-required="true" aria-describedby="titleError" placeholder="请用一句话概括遇到的问题或建议">
+          <p id="titleError" class="fieldError" hidden></p>
+        </div>
+
+        <div class="fieldGroup">
+          <div class="fieldHeader">
+            <label class="fieldLabel" for="description">详细描述 / 复现步骤 <span class="requiredMark" aria-hidden="true">*</span></label>
+            <span id="descriptionCount" class="charCount" aria-live="polite">0 / 2000</span>
+          </div>
+          <textarea id="description" name="description" class="fieldTextarea" maxlength="2000" required aria-required="true" aria-describedby="descriptionError" placeholder="请尽量说明操作步骤、预期结果与实际表现；如报错提示了具体文字，也可以一并贴上。"></textarea>
+          <p id="descriptionError" class="fieldError" hidden></p>
+        </div>
+
+        <div class="fieldGroup">
+          <div class="fieldHeader">
+            <label class="fieldLabel" for="contact">联系方式 <span class="optionalTag">选填</span></label>
+            <span id="contactCount" class="charCount" aria-live="polite">0 / 120</span>
+          </div>
+          <input id="contact" name="contact" class="fieldInput" type="text" maxlength="120" aria-describedby="contactHint" placeholder="微信 / 邮箱 / QQ">
+          <p id="contactHint" class="fieldHint">仅用于团队排查回复，不会公开</p>
+        </div>
+
+        <div class="trapField" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+
+        <div id="statusAlert" class="statusAlert" role="alert" hidden></div>
+
+        <div class="submitFooter">
+          <button id="submitBtn" class="btn btnPrimary submitBtn" type="submit">提交反馈</button>
+          <p class="privacyNote">仅提交你填写的内容与基础系统类型，不包含账号密码或本地文件。</p>
+        </div>
+      </form>
+
+      <div id="successCard" class="successCard" tabindex="-1" hidden>
+        <div class="successIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <h2>反馈已提交</h2>
+        <p class="successDesc">感谢你的反馈，团队已收到记录。你可以保存以下追踪编号，方便后续沟通核对。</p>
+
+        <div class="trackingBox">
+          <p class="trackingLabel">追踪编号</p>
+          <p id="trackingShort" class="trackingCode">#--------</p>
+          <p id="trackingFull" class="trackingFull"></p>
+        </div>
+
+        <p id="copyHint" class="copyHint" aria-live="polite"></p>
+
+        <div class="successActions">
+          <button id="copyIdBtn" class="btn btnPrimary" type="button">复制完整编号</button>
+          <button id="resetBtn" class="btn btnGhost" type="button">继续反馈</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="siteFooter">
+  <div class="wrap footerInner">
+    <div class="footerBrand">
+      <a class="brand" href="./index.html">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" decoding="async">
+        <span class="brandName">小青蛙画布<em>XQWCanvas</em></span>
+      </a>
+      <p class="footerDesc">开源 AI 短剧 / 漫剧创作平台，MIT 协议开源，可自部署、可扩展。</p>
+    </div>
+
+    <nav class="footerNav" aria-label="页脚导航">
+      <p class="footerNavTitle">资源</p>
+      <ul>
+        <li><a href="./index.html">官网首页</a></li>
+        <li><a href="https://github.com/XQW-AICG/XQWCanvas">GitHub 仓库</a></li>
+        <li><a href="https://github.com/XQW-AICG/XQWCanvas/releases/latest">下载最新版本</a></li>
+        <li><a href="https://github.com/XQW-AICG/XQWCanvas/releases">更新日志</a></li>
+        <li><a href="./feedback.html" aria-current="page">问题反馈</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap footerBottom">
+    <p>© 2026 小青蛙画布 XQWCanvas · MIT License</p>
+    <p>用一块画布，把故事做成片子。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var endpointUrl = "https://api.canvas.xqw.ltd/v1/bugReports";
+  var deviceIdStorageKey = "xqwcanvasFeedbackAnonDeviceId";
+  var minElapsedMs = 2000;
+  var requestTimeoutMs = 15000;
+  var openedAt = Date.now();
+  var lastSubmittedEventId = "";
+  var isSubmitting = false;
+  var copyTimer = null;
+
+  var feedbackForm = document.getElementById("feedbackForm");
+  var moduleTagEl = document.getElementById("moduleTag");
+  var moduleTagErrorEl = document.getElementById("moduleTagError");
+  var appVersionEl = document.getElementById("appVersion");
+  var platformEl = document.getElementById("platform");
+  var titleEl = document.getElementById("title");
+  var titleCountEl = document.getElementById("titleCount");
+  var titleErrorEl = document.getElementById("titleError");
+  var descriptionEl = document.getElementById("description");
+  var descriptionCountEl = document.getElementById("descriptionCount");
+  var descriptionErrorEl = document.getElementById("descriptionError");
+  var contactEl = document.getElementById("contact");
+  var contactCountEl = document.getElementById("contactCount");
+  var websiteEl = document.getElementById("website");
+  var statusAlertEl = document.getElementById("statusAlert");
+  var submitBtnEl = document.getElementById("submitBtn");
+  var successCardEl = document.getElementById("successCard");
+  var trackingShortEl = document.getElementById("trackingShort");
+  var trackingFullEl = document.getElementById("trackingFull");
+  var copyHintEl = document.getElementById("copyHint");
+  var copyIdBtnEl = document.getElementById("copyIdBtn");
+  var resetBtnEl = document.getElementById("resetBtn");
+
+  function detectPlatform() {
+    var uaDataPlatform = "";
+    try {
+      if (navigator.userAgentData && typeof navigator.userAgentData.platform === "string") {
+        uaDataPlatform = navigator.userAgentData.platform.toLowerCase();
+      }
+    } catch (err) {
+      uaDataPlatform = "";
+    }
+    var navPlatform = String(navigator.platform || "").toLowerCase();
+    var ua = String(navigator.userAgent || "").toLowerCase();
+    var combined = uaDataPlatform || navPlatform;
+
+    if (/iphone|ipad|ipod|android/.test(ua) || /android|ios/.test(combined)) {
+      return "unknown";
+    }
+    if (combined.indexOf("win") !== -1 || ua.indexOf("windows") !== -1) {
+      return "win32";
+    }
+    if (combined.indexOf("mac") !== -1 || combined.indexOf("darwin") !== -1 || ua.indexOf("macintosh") !== -1) {
+      return "darwin";
+    }
+    if (combined.indexOf("linux") !== -1 || ua.indexOf("linux") !== -1) {
+      return "linux";
+    }
+    return "unknown";
+  }
+
+  function randomHex32() {
+    var bytes;
+    var i;
+    var out = "";
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      for (i = 0; i < bytes.length; i += 1) {
+        out += bytes[i].toString(16).padStart(2, "0");
+      }
+      return out;
+    }
+    out = Date.now().toString(16);
+    while (out.length < 32) {
+      out += Math.floor(Math.random() * 16).toString(16);
+    }
+    return out.slice(0, 32).toLowerCase();
+  }
+
+  function getAnonDeviceId() {
+    var hexPattern = /^[0-9a-f]{32}$/;
+    var stored = "";
+    try {
+      stored = window.localStorage.getItem(deviceIdStorageKey) || "";
+      if (hexPattern.test(stored)) {
+        return stored;
+      }
+    } catch (err) {
+      return randomHex32();
+    }
+    var created = randomHex32();
+    try {
+      window.localStorage.setItem(deviceIdStorageKey, created);
+    } catch (err) {
+      return created;
+    }
+    return created;
+  }
+
+  function generateUuidV4() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    var hex = randomHex32().split("");
+    hex[12] = "4";
+    hex[16] = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+    var raw = hex.join("");
+    return (
+      raw.slice(0, 8) + "-" +
+      raw.slice(8, 12) + "-" +
+      raw.slice(12, 16) + "-" +
+      raw.slice(16, 20) + "-" +
+      raw.slice(20, 32)
+    );
+  }
+
+  function getSelectedReportKind() {
+    var checked = feedbackForm.querySelector('input[name="reportKind"]:checked');
+    return checked ? checked.value : "bug";
+  }
+
+  function updateCounter(inputEl, counterEl, maxLen) {
+    var len = inputEl.value.length;
+    counterEl.textContent = len + " / " + maxLen;
+    if (len >= Math.floor(maxLen * 0.9)) {
+      counterEl.classList.add("isNearLimit");
+    } else {
+      counterEl.classList.remove("isNearLimit");
+    }
+  }
+
+  function setFieldError(inputEl, errorEl, message) {
+    if (message) {
+      inputEl.classList.add("isInvalid");
+      inputEl.setAttribute("aria-invalid", "true");
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    } else {
+      inputEl.classList.remove("isInvalid");
+      inputEl.removeAttribute("aria-invalid");
+      errorEl.textContent = "";
+      errorEl.hidden = true;
+    }
+  }
+
+  function showAlert(message, isWarning) {
+    statusAlertEl.textContent = message;
+    if (isWarning) {
+      statusAlertEl.classList.add("isWarning");
+    } else {
+      statusAlertEl.classList.remove("isWarning");
+    }
+    statusAlertEl.hidden = false;
+  }
+
+  function clearAlert() {
+    statusAlertEl.textContent = "";
+    statusAlertEl.classList.remove("isWarning");
+    statusAlertEl.hidden = true;
+  }
+
+  function setSubmitting(active) {
+    isSubmitting = active;
+    submitBtnEl.disabled = active;
+    submitBtnEl.textContent = active ? "正在提交…" : "提交反馈";
+  }
+
+  function validateForm() {
+    var firstInvalid = null;
+    var moduleTagValue = moduleTagEl.value.trim();
+    var titleValue = titleEl.value.trim();
+    var descriptionValue = descriptionEl.value.trim();
+
+    if (!moduleTagValue) {
+      setFieldError(moduleTagEl, moduleTagErrorEl, "请选择功能模块");
+      if (!firstInvalid) firstInvalid = moduleTagEl;
+    } else {
+      setFieldError(moduleTagEl, moduleTagErrorEl, "");
+    }
+
+    if (!titleValue) {
+      setFieldError(titleEl, titleErrorEl, "请填写问题标题");
+      if (!firstInvalid) firstInvalid = titleEl;
+    } else if (titleValue.length > 120) {
+      setFieldError(titleEl, titleErrorEl, "问题标题不能超过 120 字");
+      if (!firstInvalid) firstInvalid = titleEl;
+    } else {
+      setFieldError(titleEl, titleErrorEl, "");
+    }
+
+    if (!descriptionValue) {
+      setFieldError(descriptionEl, descriptionErrorEl, "请填写详细描述或复现步骤");
+      if (!firstInvalid) firstInvalid = descriptionEl;
+    } else if (descriptionValue.length > 2000) {
+      setFieldError(descriptionEl, descriptionErrorEl, "详细描述不能超过 2000 字");
+      if (!firstInvalid) firstInvalid = descriptionEl;
+    } else {
+      setFieldError(descriptionEl, descriptionErrorEl, "");
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function buildPayload(eventId, elapsedMs) {
+    var appVersionValue = appVersionEl.value.trim();
+    return {
+      schemaVersion: 1,
+      website: websiteEl.value,
+      elapsedMs: elapsedMs,
+      events: [
+        {
+          eventId: eventId,
+          clientOrigin: "officialSite",
+          submitMode: "manual",
+          reportKind: getSelectedReportKind(),
+          sourceLayer: "userForm",
+          severity: "info",
+          channel: "official",
+          anonDeviceId: getAnonDeviceId(),
+          occurredAt: new Date().toISOString(),
+          env: {
+            appVersion: appVersionValue ? appVersionValue : null,
+            platform: platformEl.value || "unknown",
+            locale: "zh-CN",
+            route: "/feedback.html",
+            viewMode: "officialSite"
+          },
+          content: {
+            title: titleEl.value.trim(),
+            description: descriptionEl.value.trim(),
+            moduleTag: moduleTagEl.value.trim(),
+            contact: contactEl.value.trim()
+          },
+          diagnostic: null
+        }
+      ]
+    };
+  }
+
+  function formatErrorMessage(response) {
+    if (response.status === 202) {
+      return {
+        message: "当前反馈通道繁忙，暂时触发限流熔断，未能正式入库。你的填写内容已保留，请稍后再试。",
+        isWarning: true
+      };
+    }
+    if (response.status === 429) {
+      var retryAfter = Number(response.headers.get("retry-after"));
+      if (Number.isFinite(retryAfter) && retryAfter > 0) {
+        return {
+          message: "提交过于频繁，请等待约 " + Math.ceil(retryAfter) + " 秒后再试。你的填写内容已保留。",
+          isWarning: true
+        };
+      }
+      return {
+        message: "提交过于频繁，请稍后再试。你的填写内容已保留。",
+        isWarning: true
+      };
+    }
+    if (response.status === 400) {
+      return {
+        message: "提交内容未通过校验，请检查反馈类型、功能模块、标题与描述后重试。你的填写内容已保留。",
+        isWarning: false
+      };
+    }
+    return {
+      message: "提交失败（HTTP " + response.status + "），服务暂时不可用。你的填写内容已保留，请稍后再试。",
+      isWarning: false
+    };
+  }
+
+  function showSuccess(eventId) {
+    lastSubmittedEventId = eventId;
+    trackingShortEl.textContent = "#" + eventId.slice(0, 8);
+    trackingFullEl.textContent = eventId;
+    copyHintEl.textContent = "";
+    copyIdBtnEl.textContent = "复制完整编号";
+    feedbackForm.hidden = true;
+    successCardEl.hidden = false;
+    successCardEl.focus();
+    successCardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function setCopyFeedback(label, hint) {
+    if (copyTimer) {
+      window.clearTimeout(copyTimer);
+    }
+    copyIdBtnEl.textContent = label;
+    copyHintEl.textContent = hint;
+    copyTimer = window.setTimeout(function () {
+      copyIdBtnEl.textContent = "复制完整编号";
+      copyHintEl.textContent = "";
+    }, 2200);
+  }
+
+  platformEl.value = detectPlatform();
+  updateCounter(titleEl, titleCountEl, 120);
+  updateCounter(descriptionEl, descriptionCountEl, 2000);
+  updateCounter(contactEl, contactCountEl, 120);
+
+  moduleTagEl.addEventListener("change", function () {
+    if (moduleTagEl.value) setFieldError(moduleTagEl, moduleTagErrorEl, "");
+  });
+
+  titleEl.addEventListener("input", function () {
+    updateCounter(titleEl, titleCountEl, 120);
+    if (titleEl.value.trim()) setFieldError(titleEl, titleErrorEl, "");
+  });
+
+  descriptionEl.addEventListener("input", function () {
+    updateCounter(descriptionEl, descriptionCountEl, 2000);
+    if (descriptionEl.value.trim()) setFieldError(descriptionEl, descriptionErrorEl, "");
+  });
+
+  contactEl.addEventListener("input", function () {
+    updateCounter(contactEl, contactCountEl, 120);
+  });
+
+  feedbackForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    clearAlert();
+
+    if (!validateForm()) return;
+
+    var elapsedMs = Date.now() - openedAt;
+    if (elapsedMs < minElapsedMs) {
+      showAlert("提交太快了，请确认内容后再试。", true);
+      return;
+    }
+
+    var eventId = generateUuidV4();
+    var payload = buildPayload(eventId, elapsedMs);
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timeoutId = controller ? window.setTimeout(function () {
+      controller.abort();
+    }, requestTimeoutMs) : null;
+
+    setSubmitting(true);
+
+    fetch(endpointUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      if (response.status === 202 || !response.ok) {
+        var info = formatErrorMessage(response);
+        showAlert(info.message, info.isWarning);
+        return;
+      }
+      showSuccess(eventId);
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") {
+        showAlert("请求超时，请检查网络连接后重试。你的填写内容已保留。", false);
+        return;
+      }
+      showAlert("网络连接异常，反馈未能送达。请检查网络后重试，你的填写内容已保留。", false);
+    }).finally(function () {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      setSubmitting(false);
+    });
+  });
+
+  copyIdBtnEl.addEventListener("click", function () {
+    if (!lastSubmittedEventId) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(lastSubmittedEventId).then(function () {
+        setCopyFeedback("已复制", "已复制完整追踪编号到剪贴板");
+      }).catch(function () {
+        if (fallbackCopy(lastSubmittedEventId)) {
+          setCopyFeedback("已复制", "已复制完整追踪编号到剪贴板");
+        } else {
+          setCopyFeedback("复制失败", "请手动选中上方完整编号复制");
+        }
+      });
+      return;
+    }
+    if (fallbackCopy(lastSubmittedEventId)) {
+      setCopyFeedback("已复制", "已复制完整追踪编号到剪贴板");
+    } else {
+      setCopyFeedback("复制失败", "请手动选中上方完整编号复制");
+    }
+  });
+
+  resetBtnEl.addEventListener("click", function () {
+    if (copyTimer) {
+      window.clearTimeout(copyTimer);
+      copyTimer = null;
+    }
+    feedbackForm.reset();
+    platformEl.value = detectPlatform();
+    updateCounter(titleEl, titleCountEl, 120);
+    updateCounter(descriptionEl, descriptionCountEl, 2000);
+    updateCounter(contactEl, contactCountEl, 120);
+    setFieldError(moduleTagEl, moduleTagErrorEl, "");
+    setFieldError(titleEl, titleErrorEl, "");
+    setFieldError(descriptionEl, descriptionErrorEl, "");
+    clearAlert();
+    lastSubmittedEventId = "";
+    openedAt = Date.now();
+    successCardEl.hidden = true;
+    feedbackForm.hidden = false;
+    moduleTagEl.focus();
+  });
+})();
+</script>
+</body>
+</html>
